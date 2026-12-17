@@ -1,0 +1,531 @@
+//TEST.JSX
+/*import { useState, useEffect } from "react";
+import axios from "axios";
+import Box from "@mui/material/Box";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+function Test() {
+  const [orders,setOrders]=useState([]);
+  const [search,setSearch]=useState("");
+  useEffect(() => {
+    axios.get("http://localhost:5000/")
+      .then((res) => {setOrders(res.data)})
+  }, []);
+  const filteredValue = orders.filter((item) =>
+    String(item.orderID ||"")
+      .toLowerCase()
+      .includes(search.toLowerCase()));
+  const steps = ["Confirmed",
+    "Shipped",
+    "Out of Delivery", 
+    "Delivered"];
+    return (
+    <div style={{ minHeight: "100vh", padding: "30px", backgroundColor:"#f9fafb"}}>
+      <h2 style={{color:"blue"}}>Order Tracking</h2>
+
+     
+      <input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Enter Order ID (e.g., 01234)"
+        style={{ padding: "12px", width: "300px", marginBottom: "20px" }}
+      />
+
+    
+      {filteredValue.map((item, index) => (
+        <Box
+          key={item.orderID || index}
+          sx={{
+            backgroundColor: "white",
+            padding: 3,
+            marginBottom: 3,
+            borderRadius: 2,
+            boxShadow: 2,
+          }}
+        >
+          <h3>Order ID: {item.orderID}</h3>
+          <p>Location: {item.orderLoc}</p>
+          <p>Payment Method: {item.orderPay}</p>
+          <p>Contact: {item.orderContact}</p>
+          <p>
+            Status: <strong>{item.orderPosition}</strong>
+          </p>
+
+         
+          <Box
+            sx={{
+              backgroundColor: "gold",
+              padding: 3,
+              marginTop: 2,
+              borderRadius: 2,
+            }}
+          >
+            <h4>Tracking Progress</h4>
+            <Stepper
+              activeStep={steps.findIndex(
+                (s) => s.toLowerCase() === (item.orderPosition || "").toLowerCase()
+              )}
+              alternativeLabel
+            >
+              {steps.map((label) => (
+                <Step key={label}>
+                  <StepLabel>{label}</StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
+        </Box>
+      ))}
+    </div>
+  );
+}
+
+export default Test;*/
+
+
+/*import React, { useEffect, useState } from "react";
+import axios from "axios";
+import Button from '@mui/material/Button';
+import Box from '@mui/material/Box';
+import Stepper from '@mui/material/Stepper';
+import Step from '@mui/material/Step';
+import StepLabel from '@mui/material/StepLabel';
+import {useState} from 'react'
+function Test () {
+    const[order,setOrder]=useState({
+   orderID: "101",
+  orderStatus:"Shipped",
+  orderName: "suji",
+  orderPay: "Online",
+  orderLoc: "Salem",
+  orderPrice: "22,000",
+  orderContact: "9876543210",
+  "orderDate": "28.10.2026",
+    })
+}
+const steps = [
+  'Select master blaster campaign settings',
+  'Create an ad group',
+  'Create an ad',
+];
+
+export default function HorizontalLinearAlternativeLabelStepper() {
+  return (
+     <div style={{ minHeight: "100vh",padding: "30px"}}>
+           <h2>Order Tracking</h2>
+          
+            <input value={search}onChange={(e) => setSearch(e.target.value)}placeholder="Enter Order ID"
+            style={{ padding: "12px",width: "300px",marginBottom: "20px" }}/>
+           
+          {filteredValue.map((item, index) => (
+            <Box key={index}sx={{backgroundColor: "white",padding: 3, marginBottom: 3, borderRadius: 2,boxShadow: 2}} >
+              <h3>Order ID: {item.orderID}</h3>
+              <p>Name: {item.orderName}</p>
+              <p>Product: {item.orderProductID}</p>
+              <img src={item.productImage} alt="Product"
+              style={{ width: "150px",height: "150px",objectFit: "cover", borderRadius: "10px", margin: "10px" }}/>
+               <p>Status: {item.orderStatus}</p>
+            
+                <Box sx={{backgroundColor: "#f5f8ff",padding: 3,marginTop: 2,borderRadius: 2}}>
+                  <h3>Tracking Progress</h3>
+                  <Stepper activeStep={ steps.findIndex((s) => s.toLowerCase() ===item.orderStatus.toLowerCase())}>
+                    {steps.map((label) => (<Step key={label}><StepLabel>{label}</StepLabel></Step>))}
+                        </Stepper></Box></Box>))}</div>);}
+    <Box sx={{ width: '100%' }}>
+      <Stepper activeStep={1} alternativeLabel>
+        {steps.map((label) => (
+          <Step key={label}>
+            <StepLabel>{label}</StepLabel>
+          </Step>
+        ))}
+      </Stepper>
+    </Box>
+  );
+}
+*/
+/*import { useState, useEffect } from "react";
+import axios from "axios";
+import Box from "@mui/material/Box";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+function Test() {
+  const [orders, setOrders] = useState([]);
+  const [search, setSearch] = useState("");
+  const [cart, setCart] = useState([]);
+  const [editId, setEditId] = useState(null);
+
+  const [formData, setFormData] = useState({
+    orderID: "",
+    orderLoc: "",
+    orderPay: "",
+    orderContact: "",
+    orderPosition: "",
+  });
+
+  const API_URL = "http://localhost:5000";
+  const steps = ["Confirmed", "Shipped", "Out of Delivery", "Delivered"];
+
+  const fetchOrders = async () => {
+    const res = await axios.get(`${API_URL}/`);
+      setOrders(res.data);
+    
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  const handleBackendSearch = async () => {
+    if (!search.trim()) {
+      fetchOrders();
+      return;
+    }
+    try {
+      const res = await axios.get(`${API_URL}/find/${search}`);
+      setOrders(res.data ? [res.data] : []);
+    } catch (err) {
+      setOrders([]);
+    }
+  };
+
+  const handleInputChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  // POST (/add) & UPDATE (/update/:id)
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    try {
+      if (editId) {
+        await axios.put(`${API_URL}/update/${editId}`, formData);
+        setEditId(null);
+      } else {
+        await axios.post(`${API_URL}/add`, formData);
+      }
+      setFormData({
+        orderID: "",
+        orderLoc: "",
+        orderPay: "",
+        orderContact: "",
+        orderPosition: "Confirmed",
+      });
+      fetchOrders();
+    } catch (err) {
+      console.error("Error saving order:", err);
+    }
+  };
+
+  const handleEditClick = (item) => {
+    setEditId(item._id);
+    setFormData({
+      orderID: item.orderID || "",
+      orderLoc: item.orderLoc || "",
+      orderPay: item.orderPay || "",
+      orderContact: item.orderContact || "",
+      orderPosition: item.orderPosition || "Confirmed",
+    });
+  };
+
+  // DELETE (/delete/:id)
+  const handleDeleteOrder = async (id) => {
+    try {
+      await axios.delete(`${API_URL}/delete/${id}`);
+      fetchOrders();
+    } catch (err) {
+      console.error("Error deleting order:", err);
+    }
+  };
+
+  // Cart Handlers
+  const CartItem = (product) => {
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.orderID === product.orderID);
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.orderID === product.orderID ? { ...item, qty: item.qty + 1 } : item
+        );
+      }
+      return [...prevCart, { ...product, qty: 1 }];
+    });
+  };
+
+  const handleRemoveCart = (orderID) => {
+    setCart((prevCart) => prevCart.filter((item) => item.orderID !== orderID));
+  };
+
+  // Live Frontend Filter
+  const filteredValue = orders.filter((item) =>
+    String(item.orderID || "").toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div style={{ minHeight: "100vh", padding: "30px", backgroundColor: "white" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h2 style={{ color: "blue" }}>Order Tracking</h2>
+        <div style={{ backgroundColor: "#2563eb", color: "white", padding: "10px", borderRadius: "6px" }}>
+          Cart Items: {cart.reduce((total, item) => total + item.qty, 0)}
+        </div>
+      </div>
+
+
+      {cart.length > 0 && (
+        <Box sx={{ backgroundColor: "#7a6087", color: "white", padding: 2, marginBottom: 3, borderRadius: 2 }}>
+          <h3>Your Cart</h3>
+          {cart.map((cItem) => (
+            <div key={cItem.orderID} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "8px" }}>
+              <span>
+                <strong>{cItem.productName || `Order #${cItem.orderID}`}</strong> (Qty: {cItem.qty})
+              </span>
+              <button
+                onClick={() => handleRemoveCart(cItem.orderID)}
+                style={{ backgroundColor: "red", color: "white", padding: "5px 10px", border: "none", borderRadius: "4px" }}
+              >
+                Remove
+              </button>
+            </div>
+          ))}
+        </Box>
+      )}
+
+      
+      <Box sx={{ backgroundColor: "#f3f4f6", padding: 2, marginBottom: 3, borderRadius: 2 }}>
+        <h3>{editId ? "Update Order" : "Add New Order"}</h3>
+        <form onSubmit={handleSubmit} style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+          <input name="orderID" value={formData.orderID} onChange={handleInputChange} placeholder="Order ID" required style={{ padding: "8px" }} />
+          <input name="orderLoc" value={formData.orderLoc} onChange={handleInputChange} placeholder="Location" required style={{ padding: "8px" }} />
+          <input name="orderPay" value={formData.orderPay} onChange={handleInputChange} placeholder="Payment Method" required style={{ padding: "8px" }} />
+          <input name="orderContact" value={formData.orderContact} onChange={handleInputChange} placeholder="Contact" required style={{ padding: "8px" }} />
+          <select name="orderPosition" value={formData.orderPosition} onChange={handleInputChange} style={{ padding: "8px" }}>
+            {steps.map((step) => (
+              <option key={step} value={step}>{step}</option>
+            ))}
+          </select>
+
+          <button type="submit" style={{ backgroundColor: editId ? "#d97706" : "#2563eb", color: "white", padding: "8px 16px", border: "none", borderRadius: "4px" }}>
+            {editId ? "Update Order" : "Add Order"}
+          </button>
+
+          {editId && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditId(null);
+                setFormData({ orderID: "", orderLoc: "", orderPay: "", orderContact: "", orderPosition: "Confirmed" });
+              }}
+              style={{ backgroundColor: "gray", color: "white", padding: "8px 16px", border: "none", borderRadius: "4px" }}
+            >
+              Cancel
+            </button>
+          )}
+        </form>
+      </Box>
+
+     
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
+        <input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Enter Order ID"
+          style={{ padding: "12px", width: "300px" }}
+        />
+        <button onClick={handleBackendSearch} style={{ backgroundColor: "#2563eb", color: "white", padding: "10px 16px", border: "none", borderRadius: "6px" }}>
+          Find in DB
+        </button>
+        <button onClick={() => { setSearch(""); fetchOrders(); }} style={{ backgroundColor: "#6b7280", color: "white", padding: "10px 16px", border: "none", borderRadius: "6px" }}>
+          Show All
+        </button>
+      </div>
+
+     
+      {filteredValue.map((item, index) => (
+        <Box key={item._id || item.orderID || index} sx={{ backgroundColor: "white", border: "1px solid #ddd", padding: 2, marginBottom: 2, borderRadius: 2 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h3>Order ID: {item.orderID}</h3>
+            <div style={{ display: "flex", gap: "8px" }}>
+              <button onClick={() => CartItem(item)} style={{ backgroundColor: "#16a34a", color: "white", padding: "10px", border: "none", borderRadius: "6px" }}>
+                Add to Cart
+              </button>
+              <button onClick={() => handleEditClick(item)} style={{ backgroundColor: "#f59e0b", color: "white", padding: "10px", border: "none", borderRadius: "6px" }}>
+                Edit
+              </button>
+              <button onClick={() => handleDeleteOrder(item._id)} style={{ backgroundColor: "#dc2626", color: "white", padding: "10px", border: "none", borderRadius: "6px" }}>
+                Delete
+              </button>
+            </div>
+          </div>
+
+          <p>Location: {item.orderLoc}</p>
+          <p>Payment Method: {item.orderPay}</p>
+          <p>Contact: {item.orderContact}</p>
+          <p>Status: <strong>{item.orderPosition}</strong></p>
+
+          <Box sx={{ backgroundColor: "gold", padding: 3, marginTop: 2, borderRadius: 2 }}>
+            <h4>Tracking Progress</h4>
+            <Stepper
+              activeStep={steps.findIndex((s) => s.toLowerCase() === (item.orderPosition || "").toLowerCase())}
+              alternativeLabel
+            >
+              {steps.map((label) => (
+                <Step key={label}>
+                  <StepLabel>{label}</StepLabel>
+                </Step>
+              ))}
+            </Stepper>
+          </Box>
+        </Box>
+      ))}
+    </div>
+  );
+}
+
+export default Test;
+
+
+
+
+/*import { useState,useEffect} from 'react';
+import axios from 'axios';
+
+const Test = () => {
+  const [info, setInfo] = useState({
+    name: sessionStorage.getItem("name") || "",
+    age: sessionStorage.getItem("age") || "",
+    email: sessionStorage.getItem("email") || ""
+  });
+
+  const handle = (e) => {
+    setInfo({ ...info, [e.target.name]: e.target.value });
+    sessionStorage.setItem(e.target.name, e.target.value);
+  };
+
+  const postData = () => {
+    axios.post('http://localhost:5000/addOrder', info);
+  };
+ // useEffect =()=>{
+ //   axios.get('http://localhost:5000/addOrder')
+ // }
+
+  return (
+    <>
+      <form>
+        <input name="name" placeholder="Name" onChange={handle} value={info.name} /> <br />
+        <input name="age" placeholder="Age" onChange={handle} value={info.age} /> <br />
+        <input name="email" placeholder="Email" onChange={handle} value={info.email} /> <br />
+        <button type="button" onClick={postData}>POST</button>
+      </form>
+    </>
+  );
+};
+
+
+
+export default Test;*/
+
+
+
+
+/*import{useState,useEffect} from 'react'
+
+const Test =()=> {
+    const[name,setName]=useState(sessionStorage.getItem("name") ||"  ")
+        const handle=(e)=>{
+            setName(e.target.value)
+            localStorage.setItem("name",e.target.value)
+
+        }
+        return (
+            <>
+            <form>
+                <input name="name" onChange={handle} value={(" ")}/>
+            </form>
+                </>
+        )
+
+}
+export default Test*/
+
+
+
+
+
+
+/*import { useState, useEffect } from "react";
+import axios from "axios";
+import Box from "@mui/material/Box";
+import Stepper from "@mui/material/Stepper";
+import Step from "@mui/material/Step";
+import StepLabel from "@mui/material/StepLabel";
+function Test() {
+  const [orders,setOrders] = useState([]);
+  const [search,setSearch] = useState("");
+  const [cart,setCart] = useState([]);
+useEffect(() => {
+    axios.get("http://localhost:5000/")
+      .then((res) => {setOrders(res.data);})
+  }, []);
+  const CartItem = (product) => {
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((item) => item.orderID === product.orderID);
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.orderID === product.orderID
+            ? { ...item, qty: item.qty + 1 }
+            : item
+        ); }
+      return [...prevCart, { ...product, qty: 1 }];
+    });
+  };
+  const handle = (orderID) => {
+    setCart((prevCart) => prevCart.filter((item) => item.orderID !== orderID));
+  };
+ const filteredValue = orders.filter((item) =>
+    String(item.orderID || "").toLowerCase()
+      .includes(search.toLowerCase())
+  );
+  const steps = ["Confirmed",
+    "Shipped",
+    "Out of Delivery",
+    "Delivered"];
+  return (
+    <div style={{ minHeight: "100vh", padding: "30px", backgroundColor:"white" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <h2 style={{ color: "blue" }}>Order Tracking</h2>
+        <div style={{ backgroundColor: "#2563eb", color: "white", padding:"10px"}}>
+          Cart Items: {cart.reduce((total, item) => total + item.qty, 0)}
+        </div></div>
+        {cart.length > 0 && (<Box sx={{ backgroundColor:"#7a6087",padding: 2,marginBottom:3,borderRadius: 2}}>
+        <h3>Your Cart</h3>{cart.map((cItem) => (
+            <div
+              key={cItem.orderID}
+              style={{display: "flex",alignItems:"center",padding:"8px"}}>
+              <span>
+                <strong>{cItem.productName ||`Order #${cItem.orderID}`}</strong> (Qty: {cItem.qty})
+              </span>
+              <button onClick={() => handle(cItem.orderID)}
+                style={{backgroundColor:"red",color: "white",padding:"5px",}}>Remove</button> </div>
+          ))}</Box> )}
+      <input value={search} onChange={(e) => setSearch(e.target.value)}placeholder="Enter Order ID "
+    style={{padding:"12px",width: "300px"}}/>
+{filteredValue.map((item, index) => (
+        <Box key={item.orderID || index}sx={{ backgroundColor:"white"}}>
+          <div style={{display: "flex" }}>
+            <h3>Order ID: {item.orderID}</h3>
+            <button onClick={() =>CartItem(item)}
+            style={{backgroundColor: "#16a34a",color:"white",padding:"10px",borderRadius: "6px"}}>Add to Cart</button>
+          </div>
+          <p>Location: {item.orderLoc}</p>
+          <p>Payment Method: {item.orderPay}</p>
+          <p>Contact: {item.orderContact}</p>
+          <p> Status: <strong>{item.orderPosition}</strong></p>
+          <Box
+            sx={{ backgroundColor:"gold",padding: 3,marginTop: 2, borderRadius: 2,}}>
+            <h4>Tracking Progress</h4>
+            <Stepper activeStep={steps.findIndex((s) => s.toLowerCase() === (item.orderPosition || "").toLowerCase() )}alternativeLab>
+              {steps.map((label) => (<Step key={label}><StepLabel>{label}</StepLabel></Step> ))}
+            </Stepper>
+          </Box></Box> ))}
+    </div>
+  )}
+export default Test;*/
